@@ -4,19 +4,15 @@ import os
 import time
 from dotenv import load_dotenv
 from langchain_community.document_loaders import PyPDFLoader
-from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.vectorstores import Chroma
 from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+from src.rag.retriever import get_embedding_model
 
 load_dotenv()
 
 CHROMA_PATH = "data/processed/chroma_db"
 DATA_PATH = "data/raw"
-
-EMBEDDING_MODEL = HuggingFaceEmbeddings(
-    model_name="BAAI/bge-small-en-v1.5",
-    model_kwargs={"device": "cpu"}
-)
 
 def load_pdf(file_path: str):
     print(f"Loading PDF: {file_path}")
@@ -38,9 +34,10 @@ def split_documents(documents):
 
 def create_vectorstore(chunks):
     print("Creating embeddings locally — no rate limits...")
+    os.makedirs(CHROMA_PATH, exist_ok=True)
     vectorstore = Chroma.from_documents(
         documents=chunks,
-        embedding=EMBEDDING_MODEL,
+        embedding=get_embedding_model(),
         persist_directory=CHROMA_PATH
     )
     print(f"Vectorstore created at {CHROMA_PATH}")
@@ -49,7 +46,7 @@ def create_vectorstore(chunks):
 def load_vectorstore():
     vectorstore = Chroma(
         persist_directory=CHROMA_PATH,
-        embedding_function=EMBEDDING_MODEL
+        embedding_function=get_embedding_model()
     )
     return vectorstore
 

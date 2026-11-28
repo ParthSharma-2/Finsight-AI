@@ -1,0 +1,16 @@
+langchain
+langgraph
+langchain-community
+langchain-huggingface
+langchain-chroma
+langchain-groq
+langchain-text-splitters
+chromadb
+sentence-transformers
+yfinance
+fastapi
+uvicorn[standard]
+python-dotenv
+pydantic
+pypdf
+python-multipart

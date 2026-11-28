@@ -4,7 +4,6 @@ sys.path.insert(0, os.path.abspath("."))
 
 import yfinance as yf
 from langchain.tools import tool
-from langchain_ollama import OllamaLLM
 from src.rag.retriever import retrieve_documents, format_context
 
 @tool
