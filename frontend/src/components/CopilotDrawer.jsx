@@ -9,7 +9,7 @@ const QUICK_PROMPTS = [
   'Search filings for risk factors',
 ];
 
-export default function CopilotDrawer({ isOpen, onClose }) {
+export default function CopilotDrawer({ isOpen, onClose, initialQuery = '' }) {
   const { messages, isLoading, sendMessage, clearConversation } = useChat();
   const [input, setInput] = useState('');
   const [copiedId, setCopiedId] = useState(null);
@@ -18,9 +18,12 @@ export default function CopilotDrawer({ isOpen, onClose }) {
 
   useEffect(() => {
     if (isOpen) {
+      if (initialQuery) {
+        setInput(initialQuery);
+      }
       setTimeout(() => inputRef.current?.focus(), 150);
     }
-  }, [isOpen]);
+  }, [isOpen, initialQuery]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });

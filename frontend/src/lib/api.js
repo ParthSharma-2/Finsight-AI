@@ -111,6 +111,15 @@ export async function searchSecurities(query) {
   return apiFetch(`/market/search?q=${encodeURIComponent(query)}`);
 }
 
+/**
+ * Fetch categorized financial news with AI sentiment & takeaways.
+ * GET /market/news?category=tech&refresh=false
+ */
+export async function getMarketNews(category = 'all', refresh = false) {
+  const q = new URLSearchParams({ category, refresh: String(refresh) });
+  return apiFetch(`/market/news?${q.toString()}`);
+}
+
 // ============================================================
 // Research / RAG (future endpoints)
 // ============================================================
@@ -147,8 +156,10 @@ export default {
   healthCheck,
   sendMessage,
   getStockQuote,
+  getStockQuotes,
   getStockChart,
   searchSecurities,
+  getMarketNews,
   queryResearch,
   uploadDocument,
 };

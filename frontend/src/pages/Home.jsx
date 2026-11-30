@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles, TrendingUp, FileText, Database, ShieldCheck, Zap, BarChart3, ChevronRight } from 'lucide-react';
+import FinancialNewsSection from '../components/FinancialNewsSection';
 
-export default function Home({ onOpenCopilot }) {
+export default function Home({ onOpenCopilot, onAnalyzeStory }) {
   return (
     <div className="relative min-h-[calc(100vh-3.5rem)] overflow-hidden">
       {/* Apple-style ambient background glow */}
@@ -119,6 +120,9 @@ export default function Home({ onOpenCopilot }) {
           </div>
         </div>
       </div>
+
+      {/* Real-time Financial News Section (Tabbed Bento Grid + AI Sentiment) */}
+      <FinancialNewsSection onAnalyzeStory={onAnalyzeStory} />
 
       {/* 3 Pillars Section */}
       <div className="border-t border-zinc-200 dark:border-zinc-800/80 bg-white/50 dark:bg-zinc-900/30 backdrop-blur-sm py-20">

@@ -14,6 +14,7 @@ from src.rag.qa_chain import answer_question
 from src.rag.ingestion import ingest_document
 from src.rag.retriever import CHROMA_PATH
 from src.tools.sql_tool import init_database
+from src.tools.news_service import get_financial_news
 
 UPLOAD_DIR = "data/raw"
 
@@ -277,6 +278,19 @@ def get_market_chart(symbol: str, period: str = "1mo"):
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to fetch chart: {str(e)}")
+
+
+@router.get("/market/news")
+def get_market_news(category: str = "all", refresh: bool = False):
+    """
+    Fetch financial news categorized by theme: all, tech, macro, india, earnings.
+    Backed by Tavily Search API with 30-minute caching and smart fallback.
+    """
+    try:
+        return get_financial_news(category=category, force_refresh=refresh)
+    except Exception as e:
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"Failed to fetch market news: {str(e)}")
 
 
 # =========================================
