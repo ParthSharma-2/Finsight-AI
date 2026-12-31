@@ -1,4 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <polygon points="16,2 30,10 30,22 16,30 2,22 2,10" fill="none" stroke="#00d4ff" stroke-width="1.5"/>
-  <text x="16" y="21" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#00d4ff">F</text>
+<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="28" height="28" rx="6" fill="#0d0d0f"/>
+  <rect x="4" y="15.5" width="4.2" height="8" rx="1" fill="#fafafa" fill-opacity="0.45"/>
+  <rect x="11.9" y="11" width="4.2" height="12.5" rx="1" fill="#fafafa" fill-opacity="0.72"/>
+  <rect x="19.8" y="5.5" width="4.2" height="18" rx="1" fill="#fafafa"/>
+  <path d="M3.5 13.5L13.8 8L22.5 3.8" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="22.5" cy="3.8" r="2" fill="#6366f1"/>
 </svg>

@@ -52,14 +52,14 @@ export default function ArchitectureDrawer({ isOpen, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="arch-drawer-title"
-        className="relative w-full max-w-xl h-full bg-white dark:bg-zinc-950 border-l border-zinc-200 dark:border-zinc-800 shadow-surface-lg flex flex-col z-10 animate-slide-left"
+        className="relative w-full max-w-xl h-full bg-[var(--surface)] border-l border-[var(--border)] shadow-surface-lg flex flex-col z-10 animate-slide-left"
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-zinc-800">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)] bg-[var(--panel)]/55">
           <div>
-            <h2 id="arch-drawer-title" className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+            <h2 id="arch-drawer-title" className="text-base font-semibold text-[var(--text)]">
               System Architecture &amp; Limits
             </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+            <p className="text-xs text-[var(--text-muted)] mt-0.5">
               Verified implementation details for this research workbench.
             </p>
           </div>

@@ -82,33 +82,31 @@ export default function CopilotDrawer({ isOpen, onClose, initialQuery = '' }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="copilot-drawer-title"
-        className="relative w-full max-w-lg h-full bg-white dark:bg-zinc-950 border-l border-zinc-200 dark:border-zinc-800 shadow-surface-lg flex flex-col z-10 animate-slide-left"
+        className="relative w-full max-w-lg h-full bg-[var(--surface)] border-l border-[var(--border)] shadow-surface-lg flex flex-col z-10 animate-slide-left"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/60">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[var(--border)] bg-[var(--panel)]/60">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-md bg-[var(--text)] text-[var(--bg)] flex items-center justify-center">
               <TerminalSquare className="w-4 h-4" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h2
                   id="copilot-drawer-title"
-                  className="font-semibold text-sm text-zinc-900 dark:text-zinc-100"
+                  className="font-semibold text-sm text-[var(--text)]"
                 >
                   FinSight Copilot
                 </h2>
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium border ${
-                    isOnline
-                      ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
-                      : 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/25'
+                  className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium border border-[var(--border)] ${
+                    isOnline ? 'text-[var(--green)] bg-emerald-500/10' : 'text-[var(--amber)] bg-amber-500/10'
                   }`}
                 >
                   {isOnline ? 'Connected' : status === 'offline' ? 'Waking API' : 'Checking'}
                 </span>
               </div>
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+              <p className="text-[11px] text-[var(--text-muted)]">
                 Routes queries to yfinance, SQL, and filing RAG
               </p>
             </div>
@@ -209,7 +207,7 @@ export default function CopilotDrawer({ isOpen, onClose, initialQuery = '' }) {
         </div>
 
         {/* Input Bar */}
-        <div className="p-4 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+        <div className="p-4 border-t border-[var(--border)] bg-[var(--surface)]">
           <div className="relative flex items-center">
             <textarea
               ref={inputRef}
@@ -218,18 +216,18 @@ export default function CopilotDrawer({ isOpen, onClose, initialQuery = '' }) {
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Ask about tickers, filing pages, or SQL tables…"
-              className="w-full bg-zinc-50 dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 dark:placeholder:text-zinc-400 text-sm rounded-lg pl-3.5 pr-12 py-2.5 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 resize-none"
+              className="w-full bg-[var(--bg)] text-[var(--text)] placeholder:text-[var(--text-muted)] text-sm rounded-md pl-3.5 pr-12 py-2.5 border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/30 focus:border-[var(--accent)] resize-none"
             />
             <button
               onClick={() => handleSend()}
               disabled={!input.trim() || isLoading}
               aria-label="Send message"
-              className="absolute right-2 bottom-2 w-8 h-8 flex items-center justify-center rounded-md bg-indigo-600 text-white hover:bg-indigo-500 disabled:opacity-40 disabled:hover:bg-indigo-600 tactile-btn"
+              className="absolute right-2 bottom-2 w-8 h-8 flex items-center justify-center rounded-md bg-[var(--accent-solid)] text-white hover:opacity-90 disabled:opacity-40 tactile-btn"
             >
               <Send className="w-3.5 h-3.5" />
             </button>
           </div>
-          <div className="flex items-center justify-between mt-2 px-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+          <div className="flex items-center justify-between mt-2 px-0.5 text-[11px] text-[var(--text-muted)]">
             <span>Enter to send · Shift+Enter for newline</span>
             <span>ESC to close</span>
           </div>
