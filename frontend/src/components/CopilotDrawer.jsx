@@ -1,44 +1,48 @@
 import { useState, useRef, useEffect } from 'react';
-import { Sparkles, X, Send, Trash2, Copy, Check, ArrowRight, CornerDownLeft } from 'lucide-react';
+import { TerminalSquare, X, Send, Trash2, Copy, Check } from 'lucide-react';
 import { useChat } from '../hooks/useChat';
+import { useBackendStatus } from '../hooks/useBackendStatus';
 
 const QUICK_PROMPTS = [
-  'Analyze AAPL metrics',
-  'Compare MSFT vs GOOGL',
   'Infosys FY24 revenue breakdown',
-  'Search filings for risk factors',
+  'Compare TCS.NS vs INFY.NS',
+  'AAPL quote & P/E',
+  'Search filings for total income',
 ];
 
 export default function CopilotDrawer({ isOpen, onClose, initialQuery = '' }) {
   const { messages, isLoading, sendMessage, clearConversation } = useChat();
+  const { status } = useBackendStatus();
   const [input, setInput] = useState('');
   const [copiedId, setCopiedId] = useState(null);
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
 
   useEffect(() => {
-    if (isOpen) {
-      if (initialQuery) {
-        setInput(initialQuery);
-      }
-      setTimeout(() => inputRef.current?.focus(), 150);
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    if (initialQuery) {
+      setInput(initialQuery);
     }
-  }, [isOpen, initialQuery]);
+    const focusTimer = setTimeout(() => inputRef.current?.focus(), 100);
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, isLoading]);
-
-  // Global ESC key to close
-  useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && isOpen) {
+      if (e.key === 'Escape') {
         onClose();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      clearTimeout(focusTimer);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, onClose, initialQuery]);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, isLoading]);
 
   const handleSend = async (textToSend) => {
     const query = typeof textToSend === 'string' ? textToSend : input;
@@ -62,44 +66,67 @@ export default function CopilotDrawer({ isOpen, onClose, initialQuery = '' }) {
 
   if (!isOpen) return null;
 
+  const isOnline = status === 'online';
+
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       {/* Backdrop */}
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300"
+        aria-hidden="true"
+        className="fixed inset-0 bg-black/50 backdrop-blur-[2px] animate-fade-in"
       />
 
       {/* Drawer Panel */}
-      <div className="relative w-full max-w-lg h-full bg-white dark:bg-zinc-950 border-l border-zinc-200 dark:border-zinc-800 shadow-2xl flex flex-col z-10 animate-slide-left">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="copilot-drawer-title"
+        className="relative w-full max-w-lg h-full bg-white dark:bg-zinc-950 border-l border-zinc-200 dark:border-zinc-800 shadow-surface-lg flex flex-col z-10 animate-slide-left"
+      >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/60">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-500/20">
-              <Sparkles className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 flex items-center justify-center">
+              <TerminalSquare className="w-4 h-4" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-sm text-zinc-900 dark:text-zinc-100">FinSight Copilot</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded-full font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                  Live
+                <h2
+                  id="copilot-drawer-title"
+                  className="font-semibold text-sm text-zinc-900 dark:text-zinc-100"
+                >
+                  FinSight Copilot
+                </h2>
+                <span
+                  className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium border ${
+                    isOnline
+                      ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
+                      : 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/25'
+                  }`}
+                >
+                  {isOnline ? 'Connected' : status === 'offline' ? 'Waking API' : 'Checking'}
                 </span>
               </div>
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Groq • GPT-OSS 120B</p>
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                Routes queries to yfinance, SQL, and filing RAG
+              </p>
             </div>
           </div>
 
           <div className="flex items-center gap-1">
             <button
               onClick={clearConversation}
+              aria-label="Clear conversation"
               title="Clear chat"
-              className="p-1.5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-md transition-colors"
+              className="w-9 h-9 flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg tactile-btn"
             >
               <Trash2 className="w-4 h-4" />
             </button>
             <button
               onClick={onClose}
-              className="p-1.5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-md transition-colors"
+              aria-label="Close Copilot drawer"
+              className="w-9 h-9 flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg tactile-btn"
             >
               <X className="w-4 h-4" />
             </button>
@@ -115,29 +142,29 @@ export default function CopilotDrawer({ isOpen, onClose, initialQuery = '' }) {
             return (
               <div
                 key={msg.id}
-                className={`flex flex-col ${isUser ? 'items-end' : 'items-start'} group`}
+                className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
               >
                 <div
-                  className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                  className={`max-w-[90%] rounded-xl px-4 py-3 text-sm leading-relaxed ${
                     isUser
-                      ? 'bg-indigo-600 text-white rounded-br-none shadow-sm'
+                      ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950'
                       : isError
-                      ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 rounded-bl-none'
-                      : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 border border-zinc-200/80 dark:border-zinc-800 rounded-bl-none'
+                      ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-800'
+                      : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 border border-zinc-200/80 dark:border-zinc-800'
                   }`}
                 >
                   <div className="whitespace-pre-wrap">{msg.content}</div>
 
                   {!isUser && !isError && (
-                    <div className="mt-2.5 pt-2 border-t border-zinc-200/60 dark:border-zinc-800/80 flex items-center justify-between text-[11px] text-zinc-400">
-                      <span>FinSight Analyst</span>
+                    <div className="mt-2.5 pt-2 border-t border-zinc-200/60 dark:border-zinc-800 flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
+                      <span>FinSight Agent</span>
                       <button
                         onClick={() => copyToClipboard(msg.content, msg.id)}
-                        className="flex items-center gap-1 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors"
+                        className="inline-flex items-center gap-1 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
                       >
                         {copiedId === msg.id ? (
                           <>
-                            <Check className="w-3 h-3 text-emerald-500" />
+                            <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                             <span>Copied</span>
                           </>
                         ) : (
@@ -156,11 +183,11 @@ export default function CopilotDrawer({ isOpen, onClose, initialQuery = '' }) {
 
           {isLoading && (
             <div className="flex items-start">
-              <div className="bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl rounded-bl-none px-4 py-3 flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />
-                <div className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse delay-150" />
-                <div className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse delay-300" />
-                <span className="text-xs text-zinc-500 dark:text-zinc-400 ml-1">Analyzing financial tools...</span>
+              <div className="bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-xl px-4 py-3 flex items-center gap-2">
+                <div className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse" />
+                <span className="text-xs text-zinc-600 dark:text-zinc-400">
+                  Querying tools…
+                </span>
               </div>
             </div>
           )}
@@ -169,12 +196,12 @@ export default function CopilotDrawer({ isOpen, onClose, initialQuery = '' }) {
         </div>
 
         {/* Suggestion Chips */}
-        <div className="px-5 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar border-t border-zinc-100 dark:border-zinc-900 bg-zinc-50/50 dark:bg-zinc-900/30">
-          {QUICK_PROMPTS.map((p, i) => (
+        <div className="px-5 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar border-t border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/70 dark:bg-zinc-900/40">
+          {QUICK_PROMPTS.map((p) => (
             <button
-              key={i}
+              key={p}
               onClick={() => handleSend(p)}
-              className="text-[11px] whitespace-nowrap px-2.5 py-1 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-indigo-500/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+              className="text-[11px] whitespace-nowrap px-2.5 py-1 rounded-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-indigo-500/50 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
             >
               {p}
             </button>
@@ -186,23 +213,24 @@ export default function CopilotDrawer({ isOpen, onClose, initialQuery = '' }) {
           <div className="relative flex items-center">
             <textarea
               ref={inputRef}
-              rows={1}
+              rows={2}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Ask anything about stocks, filings, or metrics..."
-              className="w-full bg-zinc-50 dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 text-sm rounded-xl pl-3.5 pr-12 py-2.5 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 resize-none"
+              placeholder="Ask about tickers, filing pages, or SQL tables…"
+              className="w-full bg-zinc-50 dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 dark:placeholder:text-zinc-400 text-sm rounded-lg pl-3.5 pr-12 py-2.5 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 resize-none"
             />
             <button
               onClick={() => handleSend()}
               disabled={!input.trim() || isLoading}
-              className="absolute right-2 p-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-500 disabled:opacity-40 disabled:hover:bg-indigo-600 transition-all"
+              aria-label="Send message"
+              className="absolute right-2 bottom-2 w-8 h-8 flex items-center justify-center rounded-md bg-indigo-600 text-white hover:bg-indigo-500 disabled:opacity-40 disabled:hover:bg-indigo-600 tactile-btn"
             >
               <Send className="w-3.5 h-3.5" />
             </button>
           </div>
-          <div className="flex items-center justify-between mt-2 px-1 text-[11px] text-zinc-400 dark:text-zinc-500">
-            <span>Press Enter to send, Shift+Enter for newline</span>
+          <div className="flex items-center justify-between mt-2 px-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+            <span>Enter to send · Shift+Enter for newline</span>
             <span>ESC to close</span>
           </div>
         </div>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Sun, Moon, Sparkles, Menu, X, Activity } from 'lucide-react';
+import { Sun, Moon, TerminalSquare, Menu, X } from 'lucide-react';
 import { useBackendStatus } from '../hooks/useBackendStatus';
 import { useTheme } from '../context/ThemeContext';
 
@@ -14,10 +14,10 @@ const NAV_ITEMS = [
 export default function Nav({ onToggleCopilot }) {
   const location = useLocation();
   const { status } = useBackendStatus();
-  const { theme, toggleTheme, isDark } = useTheme();
+  const { toggleTheme, isDark } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  // Global ⌘K / Ctrl+K keyboard shortcut for Copilot
+  // Global Cmd/Ctrl+K shortcut for Copilot drawer
   useEffect(() => {
     const handleKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -29,114 +29,147 @@ export default function Nav({ onToggleCopilot }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onToggleCopilot]);
 
-  const isOnline = status === 'online';
+  const statusMeta =
+    status === 'online'
+      ? {
+          label: 'API Live',
+          title: 'Backend health check passed',
+          dot: 'bg-emerald-500',
+          classes:
+            'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
+        }
+      : status === 'offline'
+      ? {
+          label: 'Waking API',
+          title: 'Free-tier backend may be spinning up (~30–50s)',
+          dot: 'bg-amber-500',
+          classes:
+            'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/25',
+        }
+      : {
+          label: 'Checking',
+          title: 'Checking backend health',
+          dot: 'bg-zinc-400',
+          classes:
+            'bg-zinc-500/10 text-zinc-700 dark:text-zinc-300 border-zinc-500/20',
+        };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-40 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md transition-colors duration-300">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-        {/* Brand */}
-        <Link to="/" className="flex items-center gap-2.5 group">
-          <div className="w-8 h-8 rounded-xl bg-indigo-600 dark:bg-indigo-500 text-white flex items-center justify-center font-bold text-sm shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
-            F
-          </div>
-          <div className="flex items-center">
-            <span className="font-bold tracking-tight text-base text-zinc-900 dark:text-zinc-100">
-              FinSight
-            </span>
-            <span className="text-indigo-600 dark:text-indigo-400 font-semibold text-base ml-0.5">
-              AI
-            </span>
-          </div>
+    <header className="fixed top-0 left-0 right-0 z-40 h-14 border-b border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-full flex items-center justify-between gap-4">
+        {/* Left: Brand */}
+        <Link
+          to="/"
+          className="flex items-center gap-2.5 shrink-0 whitespace-nowrap rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        >
+          <span className="w-7 h-7 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 flex items-center justify-center font-mono font-semibold text-xs">
+            FS
+          </span>
+          <span className="font-semibold tracking-tight text-sm text-zinc-900 dark:text-zinc-100">
+            FinSight
+          </span>
         </Link>
 
-        {/* Desktop Links */}
-        <div className="hidden md:flex items-center gap-1 bg-zinc-100/70 dark:bg-zinc-900/70 p-1 rounded-xl border border-zinc-200/60 dark:border-zinc-800/60">
+        {/* Center: Primary Route Links */}
+        <nav
+          aria-label="Primary"
+          className="hidden md:flex items-center gap-1.5"
+        >
           {NAV_ITEMS.map((item) => {
             const active = location.pathname === item.path;
             return (
               <Link
                 key={item.path}
                 to={item.path}
-                className={`relative text-xs font-medium px-3.5 py-1.5 rounded-lg transition-all duration-200 ${
+                className={`px-3.5 py-2 rounded-lg text-[13px] font-medium whitespace-nowrap tactile-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
                   active
-                    ? 'text-zinc-900 dark:text-zinc-100 bg-white dark:bg-zinc-800 shadow-sm'
-                    : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                    ? 'bg-zinc-100 dark:bg-zinc-800/90 text-zinc-950 dark:text-white'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100/70 dark:hover:bg-zinc-900'
                 }`}
               >
                 {item.label}
               </Link>
             );
           })}
-        </div>
+        </nav>
 
-        {/* Right Actions */}
-        <div className="flex items-center gap-2.5">
-          {/* Backend Status Pill */}
+        {/* Right: Utility Cluster with clear separator */}
+        <div className="flex items-center gap-2 shrink-0">
           <div
-            className={`hidden sm:flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full border ${
-              isOnline
-                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-                : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
-            }`}
+            title={statusMeta.title}
+            className={`hidden lg:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full border whitespace-nowrap ${statusMeta.classes}`}
           >
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
-              }`}
-            />
-            <span>{isOnline ? 'EC2 Live' : 'Connecting'}</span>
+            <span className={`w-1.5 h-1.5 rounded-full ${statusMeta.dot}`} />
+            <span>{statusMeta.label}</span>
           </div>
 
-          {/* Theme Toggle Button */}
+          <span
+            aria-hidden="true"
+            className="hidden lg:block w-px h-5 bg-zinc-200 dark:bg-zinc-800 mx-0.5"
+          />
+
           <button
             onClick={toggleTheme}
-            aria-label="Toggle theme"
-            className="p-2 rounded-xl text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900 border border-transparent hover:border-zinc-200 dark:hover:border-zinc-800 transition-all"
+            aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+            className="w-9 h-9 flex items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900 border border-transparent hover:border-zinc-200 dark:hover:border-zinc-800 tactile-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
           >
-            {isDark ? (
-              <Sun className="w-4 h-4 text-amber-400 hover:rotate-45 transition-transform duration-300" />
-            ) : (
-              <Moon className="w-4 h-4 text-indigo-600 hover:-rotate-12 transition-transform duration-300" />
-            )}
+            {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-zinc-700" />}
           </button>
 
-          {/* Copilot Drawer Button */}
           <button
             onClick={onToggleCopilot}
-            className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-900 text-xs font-semibold shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98]"
+            aria-label="Open Copilot drawer (Command K)"
+            className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-950 text-xs font-semibold whitespace-nowrap tactile-btn shadow-surface-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-950"
           >
-            <Sparkles className="w-3.5 h-3.5 text-indigo-400 dark:text-indigo-600" />
+            <TerminalSquare className="w-3.5 h-3.5" />
             <span>Copilot</span>
-            <kbd className="hidden lg:inline-block px-1.5 py-0.5 text-[9px] font-mono rounded bg-zinc-800 dark:bg-zinc-200 text-zinc-300 dark:text-zinc-700">
+            <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded bg-zinc-700 dark:bg-zinc-200 text-zinc-200 dark:text-zinc-700 leading-none">
               ⌘K
             </kbd>
           </button>
 
-          {/* Mobile hamburger */}
           <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden p-2 rounded-xl text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileOpen}
+            className="md:hidden w-9 h-9 flex items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Navigation */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md px-4 py-3 space-y-1">
-          {NAV_ITEMS.map((item) => (
-            <Link
-              key={item.path}
-              to={item.path}
-              onClick={() => setMobileOpen(false)}
-              className="block px-3 py-2 rounded-lg text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900"
+        <div className="md:hidden border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-4 py-3 space-y-1 shadow-surface-md">
+          {NAV_ITEMS.map((item) => {
+            const active = location.pathname === item.path;
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                onClick={() => setMobileOpen(false)}
+                className={`block px-3 py-2.5 rounded-lg text-sm font-medium ${
+                  active
+                    ? 'bg-zinc-100 dark:bg-zinc-900 text-zinc-950 dark:text-white'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900'
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+          <div className="pt-2 mt-2 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between px-3 py-1">
+            <span className="text-xs text-zinc-500 dark:text-zinc-400">Backend status</span>
+            <span
+              className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full border ${statusMeta.classes}`}
             >
-              {item.label}
-            </Link>
-          ))}
+              <span className={`w-1.5 h-1.5 rounded-full ${statusMeta.dot}`} />
+              <span>{statusMeta.label}</span>
+            </span>
+          </div>
         </div>
       )}
-    </nav>
+    </header>
   );
 }
